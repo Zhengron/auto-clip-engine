@@ -1,0 +1,9 @@
+{
+  "version": "1.0",
+  "source": "governance/standards/visual_system/02_background_palette_matrix.md",
+  "profiles": [
+    {"id": "benefit_band", "name": "利益强调", "source_palette": "P-01", "background": "bright", "primary_fill": "#161616", "primary_stroke": "#161616", "band": "#FFE000", "body_fill": "#FFFFFF", "body_stroke": "#151515", "font": "font_hei.ttf", "primary_size": 86, "body_size": 64, "action_size": 48, "line_gap_ratio": 0.25},
+    {"id": "clear_explanation", "name": "清晰说明", "source_palette": "P-02", "background": "textured", "primary_fill": "#FFFFFF", "primary_stroke": "#151515", "band": "#252525DD", "body_fill": "#FFFFFF", "body_stroke": "#151515", "font": "font_hei.ttf", "primary_size": 82, "body_size": 62, "action_size": 48, "line_gap_ratio": 0.24},
+    {"id": "dark_contrast", "name": "暗景对比", "source_palette": "P-03", "background": "dark", "primary_fill": "#FFE000", "primary_stroke": "#151515", "band": null, "body_fill": "#FFFFFF", "body_stroke": "#151515", "font": "font_hei.ttf", "primary_size": 86, "body_size": 64, "action_size": 48, "line_gap_ratio": 0.25}
+  ]
+}

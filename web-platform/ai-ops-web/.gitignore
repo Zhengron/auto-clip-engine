@@ -1,0 +1,15 @@
+node_modules/
+__pycache__/
+*.pyc
+.env
+data/db/
+data/uploads/
+data/outputs/
+data/ollama/
+data/redis/
+models/
+dist/
+.vite/
+*.egg-info/
+.pytest_cache/
+.mypy_cache/

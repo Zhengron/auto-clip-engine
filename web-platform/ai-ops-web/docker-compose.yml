@@ -1,0 +1,109 @@
+version: '3.8'
+
+# 抖音视频智能制作 — 服务编排
+# 默认走云端 LLM API，纯 CPU 即可运行，无需 GPU。
+# 如需本地大模型/本地 ASR（语音转文字预留能力），见文件底部注释恢复 ollama 服务 + GPU 声明。
+
+services:
+  # ─── 前端 Web + Nginx 反向代理 ───
+  web:
+    build: ./web
+    container_name: douyin-web
+    ports:
+      - "8080:80"
+    volumes:
+      - ./data/outputs:/usr/share/nginx/html/outputs:ro
+    depends_on:
+      - api
+    restart: always
+    networks:
+      - douyin-net
+
+  # ─── 后端 API ───
+  api:
+    build: ./api
+    container_name: douyin-api
+    ports:
+      - "8000:8000"
+    volumes:
+      # NAS 直挂（如配置了 NAS，挂载到容器内供浏览选择）
+      - /mnt/nas:/nas
+      - ./data/db:/app/data/db
+      - ./data/templates:/app/data/templates
+      - ./data/uploads:/app/data/uploads
+      - ./data/outputs:/app/data/outputs
+    environment:
+      - NAS_MOUNT_PATH=/nas
+      - DATABASE_URL=sqlite:///app/data/db/douyin.db
+      - CLOUD_LLM_API_KEY=${CLOUD_LLM_API_KEY}
+      - CLOUD_LLM_API_URL=${CLOUD_LLM_API_URL:-https://api.anthropic.com}
+      - CLOUD_LLM_PROVIDER=${CLOUD_LLM_PROVIDER:-anthropic}
+      - REDIS_URL=redis://redis:6379/0
+      - CELERY_BROKER_URL=redis://redis:6379/1
+      - ENVIRONMENT=production
+      - OFFLINE_MODE=false
+      - ENABLE_TRANSCRIBE=false
+      - OUTPUT_DIR=/app/data/outputs
+      - UPLOAD_DIR=/app/data/uploads
+      - MAX_UPLOAD_SIZE_MB=10240
+    depends_on:
+      redis:
+        condition: service_started
+    restart: always
+    networks:
+      - douyin-net
+
+  # ─── Celery Worker（视频渲染长任务） ───
+  worker:
+    build: ./api
+    container_name: douyin-worker
+    command: celery -A app.workers.celery_app worker --loglevel=info --concurrency=2
+    volumes:
+      - /mnt/nas:/nas
+      - ./data/templates:/app/data/templates
+      - ./data/uploads:/app/data/uploads
+      - ./data/outputs:/app/data/outputs
+    environment:
+      - NAS_MOUNT_PATH=/nas
+      - CLOUD_LLM_API_KEY=${CLOUD_LLM_API_KEY}
+      - REDIS_URL=redis://redis:6379/0
+      - CELERY_BROKER_URL=redis://redis:6379/1
+      - OUTPUT_DIR=/app/data/outputs
+      - UPLOAD_DIR=/app/data/uploads
+    depends_on:
+      - redis
+    restart: always
+    networks:
+      - douyin-net
+
+  # ─── Redis（缓存 + Celery Broker + SSE PubSub） ───
+  redis:
+    image: redis:7-alpine
+    container_name: douyin-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - ./data/redis:/data
+    command: redis-server --appendonly yes --maxmemory 2gb --maxmemory-policy allkeys-lru
+    restart: always
+    networks:
+      - douyin-net
+
+networks:
+  douyin-net:
+    driver: bridge
+
+# ─── 可选：本地大模型 / 本地 ASR（默认不启用，需要 GPU） ───
+# 若要 OFFLINE_MODE 或本地语音转文字，取消下面注释并给 api/worker 加 GPU deploy 块：
+#
+#  ollama:
+#    image: ollama/ollama:0.5.7
+#    container_name: douyin-ollama
+#    ports: ["11434:11434"]
+#    volumes: ["./data/ollama:/root/.ollama"]
+#    environment: [OLLAMA_KEEP_ALIVE=24h, OLLAMA_HOST=0.0.0.0]
+#    deploy:
+#      resources:
+#        reservations:
+#          devices: [{driver: nvidia, count: 1, capabilities: [gpu]}]
+#    networks: [douyin-net]

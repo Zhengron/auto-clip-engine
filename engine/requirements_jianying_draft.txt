@@ -1,0 +1,2 @@
+# Workspace-local dependency for editable Jianying draft export.
+pyJianYingDraft==0.3.0

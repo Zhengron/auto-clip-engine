@@ -1,0 +1,58 @@
+{
+  "schema_version": "client_profile/1",
+  "profile_id": "demo_client",
+  "name": "华海机械测试客户（通配性验证）",
+  "purpose": "第二客户试点：验证通用剪辑引擎「由0及1」——任意客户素材流入即可出片",
+  "canvas": {"width": 1080, "height": 1920, "fps": 30},
+  "safe_rect": {"x": 115, "y": 180, "w": 855, "h": 1140},
+  "safe_margins": {"left": 115, "right": 110, "top": 180, "bottom": 600},
+  "video_types": ["electronic"],
+  "scenes": {
+    "electronic": [
+      {"scene_id": "E01", "start": 0.0, "end": 3.0, "purpose": "业务识别与钩子"},
+      {"scene_id": "E02", "start": 3.0, "end": 6.0, "purpose": "产品展示与服务过程"},
+      {"scene_id": "E03", "start": 6.0, "end": 9.0, "purpose": "优势与证据"},
+      {"scene_id": "E04", "start": 9.0, "end": 12.0, "purpose": "转化CTA"}
+    ]
+  },
+  "video_proposition": {
+    "product": "机械设备定制生产",
+    "core_value": "让生产线更高效"
+  },
+  "claims": {
+    "team_size": "超50人团队",
+    "customers": "服务客户超过800家"
+  },
+  "banned_claim_variants": {
+    "team_size": ["近百人", "70多人"],
+    "customers": ["上千家", "超过1000家"]
+  },
+  "template_ids": ["generic_impact"],
+  "scene_visual_variants": ["impact"],
+  "font_families": {"hei": "font_hei.ttf"},
+  "color_rules": {
+    "base": {"brightness": 8, "contrast": 5, "saturation": 6, "vibrance": 8, "highlights": -15, "shadows": 18, "temperature": [-6, -3], "tint": 0},
+    "outdoor": {"brightness": 0, "highlights": -20}
+  },
+  "transition_rules": [
+    {"rule_id": "TR01", "from": "场景1", "to": "场景2", "transition": "fade", "duration": 0.3},
+    {"rule_id": "TR02", "from": "场景2", "to": "场景3", "transition": "smoothleft", "duration": 0.3},
+    {"rule_id": "TR03", "from": "场景3", "to": "场景4", "transition": "fade", "duration": 0.3}
+  ],
+  "audio_rules": {"bgm_target_lufs": -24, "fade_out_seconds": 0.5},
+  "planning": {
+    "use_semantic_storyboard": true,
+  "target_duration": 12.0,
+  "bpm": null,
+  "material_scan_limit": 72,
+    "minimum_style_score": 0.65,
+    "style_matrix": {
+      "layout": ["full_visual", "split_main_bottom3", "half_sku"],
+      "text_style": ["yellow_bold", "white_stroke", "black_pill", "gradient_band"],
+      "rhythm": ["open_long", "even", "cta_hold"],
+      "transition": ["fade", "smoothleft", "cut"],
+      "audio": ["profile_music", "bgm_neutral"]
+    }
+  },
+  "data_paths": {}
+}
